@@ -92,7 +92,7 @@ ablation:
   # Feasibility gate: skip a candidate whose predicted p_feas is below the
   # threshold (releasing its slot for a fresh proposal) so budget is not spent
   # on likely-infeasible ORFS runs. Off here (default "ours" = legacy behavior);
-  # the ours_gate variant enables it. Requires the surrogate screening tier
+  # set true to enable it. Requires the surrogate screening tier
   # (auto-off when surrogate_screening_enabled is false).
   feasibility_gate_enabled: false
   feasibility_gate_min_p_feas: 0.20

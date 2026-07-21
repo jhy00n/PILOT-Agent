@@ -146,7 +146,7 @@ def resolve_ablation_feasibility_gate_enabled(config: Mapping[str, Any]) -> bool
     below the threshold is skipped (its reservation released) and the slot is
     refilled by a fresh proposal, so budget is not spent on likely-infeasible
     ORFS runs. Off by default (legacy behavior: every filled candidate executes);
-    the ours_gate variant sets it true.
+    set `ablation.feasibility_gate_enabled: true` in a runtime config to enable it.
     """
     ablation_cfg = dict(config.get("ablation", {}) or {})
     explicit = _coerce_optional_bool(ablation_cfg.get("feasibility_gate_enabled"))

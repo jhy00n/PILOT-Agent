@@ -72,13 +72,11 @@ Runtime configs in `src/config/` are copies of `default.yaml` with a changed `ab
 
 | Config | Tests |
 |--------|-------|
-| `no_llm` | value of the LLM proposal engine |
-| `no_context` | search-state context in generator prompts |
-| `no_mcts` / `vanilla_puct` | tree policy variants |
-| `flat_llm` | tree-structured vs. flat full-config LLM proposal |
-| `crop_retrieval`, `crop_retrieval_nosurr` | CROP-style retrieval baselines |
-| `no_surrogate` | surrogate screening tier |
-| `deepseek` | LLM provider swap |
+| `no_llm` | value of the LLM proposal engine (w/o LLM, Table 4) |
+| `no_context` | search-state context in generator prompts (w/o Context, Table 4) |
+| `no_surrogate` | surrogate screening tier (w/o Surrogate, Table 4) |
+| `flat_llm` | tree-structured vs. flat full-config LLM proposal (Flat LLM, Table 4) |
+| `deepseek` | LLM backbone swap (DeepSeek-V4-flash, Table 5) |
 
 Benchmark configs (`asap7_aes.yaml`, `sky130hd_jpeg.yaml`, …) set platform/design, benchmark-specific `baseline_parameters`, and per-phase parameter search ranges.
 

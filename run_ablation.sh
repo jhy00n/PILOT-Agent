@@ -26,8 +26,7 @@ Usage: ./run_ablation.sh [options]
   --runs N            Submitted-run budget. Default: ${RUNS}
   --parallel N        ORFS workers per run. Default: ${PARALLEL}
   --methods A,B,C     Method list (overrides the default ORDER). Available:
-                      no_llm no_context flat_llm no_mcts vanilla_puct
-                      no_surrogate ours
+                      no_llm no_context flat_llm no_surrogate ours
   --dry-run           Print commands without executing.
   -h, --help          Show this help.
 
@@ -56,19 +55,16 @@ declare -A METHOD_CONFIG=(
   # context) -> ours.
   [no_llm]="src/config/no_llm.yaml"
   [no_context]="src/config/no_context.yaml"
-  # Search axis (monotone ladder): flat_llm (no tree) -> no_mcts (tree, greedy
-  # descent, no search) -> vanilla_puct (UCT search, success-based value) -> ours
-  # (archive-aware value). Adjacent deltas isolate structure / search / value.
+  # Search axis: flat_llm (no tree, full-config proposals) -> ours (phase-prefix
+  # tree with archive-aware MCTS).
   [flat_llm]="src/config/flat_llm.yaml"
-  [no_mcts]="src/config/no_mcts.yaml"
-  [vanilla_puct]="src/config/vanilla_puct.yaml"
   # Surrogate axis: screening tier off (candidates run in proposal order).
   [no_surrogate]="src/config/no_surrogate.yaml"
   [ours]="src/config/default.yaml"
 )
-# Default demo = component-ablation table (knock-outs vs full); the search
-# ladder is --methods flat_llm,no_mcts,vanilla_puct,ours.
-ORDER=(no_llm no_context no_surrogate ours)
+# Default demo = component-ablation table (knock-outs vs full), matching Table 4:
+# w/o LLM, w/o Context, w/o Surrogate, Flat LLM, Full.
+ORDER=(no_llm no_context no_surrogate flat_llm ours)
 if [[ -n "$METHODS" ]]; then
   IFS=',' read -r -a ORDER <<<"$METHODS"
 fi
