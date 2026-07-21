@@ -1,0 +1,235 @@
+# PILOT-Agent global runtime defaults
+
+experiment_name: "default_experiment"
+platform: "asap7"
+design: "aes"
+max_iterations: 128
+submitted_run_cap: 128
+parallel_runs: 4
+timeout_minutes: 60
+flow_dir: "/OpenROAD-flow-scripts/flow"
+base_sdc_file: ""
+
+mcts:
+  max_depth: 5
+  c_puct: 0.85
+  lambda_feasible: 0.25
+  topk_candidates: 12
+  selection_new_candidates: 6
+  selection_eval_new_candidate_topk: 6
+  selection_eval_skip_existing_when_archive_q_ready: false
+  min_visits_per_child: 0.5
+  duplicate_retry_limit: 5
+  value_normalization_window: 64
+  value_normalization_epsilon: 1.0e-6
+  frontier_ewma_alpha: 0.30
+  frontier_blend_mode: "rave"
+  frontier_rave_equivalence_k: 12.0
+  frontier_value_normalizer: "running_max"
+  frontier_value_normalizer_percentile: 0.95
+  frontier_value_weight: 2.0
+  frontier_new_node_score_weight: 0.75
+  use_hv_core_frontier_memory: false
+  use_archive_return_for_q: true
+  archive_reward_mode: "log1p_delta_hv"
+  archive_value_normalizer: "running_max"
+  archive_value_normalizer_percentile: 0.95
+  occupancy_regularizer_weight: 0.25
+  occupancy_smoothing_tau: 1.0
+  progressive_widening:
+    enabled: false
+    k: 1.7
+    alpha: 0.48
+  failure_penalty: -10.0
+  failure_neutral_reward: 0.0
+
+llm:
+  provider: "openai"
+  model: "gpt-5.4-nano"
+  api_key_env: "OPENAI_API_KEY"
+  temperature_generator: 0.55
+  retry_attempts: 3
+  timeout_seconds: 120
+
+generator:
+  max_regen_attempts: 2
+  max_prompt_exclusions: 10
+  raw_candidate_multiplier: 3
+  safe_candidate_fraction: 0.5
+  history_parameter_summary_mode: "none"
+  fallback_jitter_pct: 0.05
+  deterministic_fallback_steps: [0.15, 0.30, 0.45]
+
+ablation:
+  generator_agent_enabled: true
+  archive_aware_selection_enabled: true
+  frontier_memory_enabled: true
+  generator_mode: "llm"
+  # "mcts" = phase-structured tree search (default); "flat" = flat LLM-guided
+  # proposals of full configurations with no tree descent / PUCT.
+  search_mode: "mcts"
+  # Child-selection policy during tree descent (search_mode == "mcts" only):
+  # "puct" (default) = full archive-aware PUCT policy; "greedy" = retain the
+  # phase-prefix tree but descend greedily in proposal order (no PUCT / Q / archive /
+  # frontier memory), isolating the search policy from the tree structure;
+  # "random" = uniform-random tree walk (weakest no-search floor).
+  tree_policy_mode: "greedy"
+  # Proposal in-context example granularity: "prefix" (per-phase, default for
+  # MCTS) or "full_config" (complete 11-parameter configs). Flat search
+  # auto-defaults to "full_config" when this is left unset.
+  proposal_context_mode: "prefix"
+  # Inject nearest-neighbour (local) within-run retrieval examples (CROP-style).
+  retrieval_enabled: false
+  # Include measured search-state context (history, frontier runs, failure
+  # hotspots, exploration gaps, redundant regions) in generator prompts.
+  # false = no_context ablation: prompts permanently render their cold-start
+  # placeholders (parameter definitions and baselines only).
+  proposal_context_enabled: true
+  # Surrogate screening tier: selection evaluator on the tree search + per-batch
+  # surrogate retraining. false = no_surrogate ablation: candidates run in
+  # proposal order (PUCT only); dedup and archive are unaffected.
+  surrogate_screening_enabled: true
+  # Whether the surrogate ranks/filters the LLM candidate set (flat search).
+  surrogate_candidate_selection: true
+
+normalization:
+  hv_anchor_mode: "empirical_per_metric"
+  hv_scoring_anchor_mode: "baseline_scaled"
+  anchor_quantile_lo: 0.10
+  anchor_quantile_hi: 0.90
+  alpha_better: 0.25
+  alpha_worse: 0.25
+  min_rel_span: 0.05
+  min_abs_span: 1.0e-12
+  freeze_after_real_runs: 12
+  use_successful_runs_for_anchor_stats: true
+  require_finite_metrics_for_anchor_stats: true
+  anchor_freeze_strict: true
+  anchor_drift_tol: 0.02
+  recompute_hv_history_after_freeze: true
+  clip_normalized_to_box: true
+  normalized_ideal_value: 0.0
+  normalized_reference_value: 1.0
+
+selection_eval:
+  # Used for archive-aware surrogate value estimation and diagnostics.
+  execute_score_mode: "hybrid"
+  execute_hv_blend_beta: 0.50
+  lambda_cov_audit: 0.5
+  selection_score_lambda_cov: 0.05
+  acquisition_lambda_cov: 0.10
+  duplicate_penalty_weight: 0.15
+  duplicate_penalty_radius: 0.10
+  use_direct_archive_head: false
+  posterior_samples: 32
+  infeasible_sample_delta_hv_zero: true
+  normalize_expected_delta_hv: true
+  delta_hv_normalizer: "running_max"
+  coverage_mode: "nn_distance"
+  coverage_clip_min: 0.0
+  coverage_clip_max: 1.0
+  uncertainty_mode: "hv_gain_sigma"
+  uncertainty_clip_min: 0.0
+  uncertainty_clip_max: 1.0
+
+surrogate:
+  backend: "gp_posterior"
+  gp_posterior_samples: 64
+  gp_min_train_points: 8
+  gp_random_state: 45
+  classifier_min_train_points: 12
+  archive_classifier_min_train_points: 12
+  archive_regressor_min_train_points: 8
+  calibration_min_train_points: 16
+  calibration_holdout_fraction: 0.25
+
+logging:
+  log_anchor_stats: true
+  log_box_violations: true
+  log_candidate_hv_terms: true
+  log_predicted_vs_measured_delta_hv: true
+  log_archive_hv_curve: true
+  log_anchor_drift_curve: true
+
+execution:
+  cache_enabled: true
+
+diagnostics:
+  debug_tuning_logs: false
+
+optimizer:
+  proposal_attempt_budget: 16384
+  screened_candidate_budget: 3072
+  stall_retry_multiplier_max: 4
+  batch_dispersion_weight: 0.20
+  epsilon_exploration:
+    enabled: true
+    mode: "objective_space_coverage"
+    initial_fraction: 0.15
+    min_fraction: 0.02
+    decay_start_runs: 24
+    decay_end_runs: 96
+    max_explore_slots_per_batch: 1
+    objective_cell_width: 0.10
+    clock_band_width: 50.0
+    pool_p_feas_min: 0.60
+  plateau:
+    enabled: true
+    min_submitted_runs: 96
+    window: 16
+    min_clean_runs: 12
+    max_positive_delta_hv_ratio: 0.15
+    max_total_delta_hv: 0.01
+    max_score_gain: 0.01
+    boosted_batch_dispersion_weight: 0.35
+
+wandb:
+  enabled: true
+  project: "pilot-agent"
+  entity: null
+  dir: "results/wandb"
+
+flow_phases:
+  1: "synth"
+  2: "floorplan"
+  3: "place"
+  4: "cts"
+  5: "route"
+  6: "finish"
+
+baseline_parameters:
+  1:
+    CLOCK_PERIOD: 1.0
+    SYNTH_HIERARCHICAL: 0
+  2:
+    CORE_UTILIZATION: 45
+    CORE_ASPECT_RATIO: 1.0
+    PLACE_DENSITY_LB_ADDON: 0.45
+  3:
+    CELL_PAD_IN_SITES_GLOBAL_PLACEMENT: 2
+    CELL_PAD_IN_SITES_DETAIL_PLACEMENT: 1
+  4:
+    CTS_CLUSTER_SIZE: 24
+    CTS_CLUSTER_DIAMETER: 120
+  5:
+    ROUTING_LAYER_ADJUSTMENT: 0.2
+    TNS_END_PERCENT: 0
+  6: {}
+
+parameters:
+  synth:
+    CLOCK_PERIOD: {type: "float", min: 0.5, max: 2.0}
+    SYNTH_HIERARCHICAL: {type: "binary", values: [0, 1]}
+  floorplan:
+    CORE_UTILIZATION: {type: "int", min: 30, max: 60}
+    CORE_ASPECT_RATIO: {type: "float", min: 0.5, max: 2.0}
+    PLACE_DENSITY_LB_ADDON: {type: "float", min: 0.0, max: 0.99}
+  place:
+    CELL_PAD_IN_SITES_GLOBAL_PLACEMENT: {type: "int", min: 0, max: 4}
+    CELL_PAD_IN_SITES_DETAIL_PLACEMENT: {type: "int", min: 0, max: 4}
+  cts:
+    CTS_CLUSTER_SIZE: {type: "int", min: 10, max: 40}
+    CTS_CLUSTER_DIAMETER: {type: "int", min: 50, max: 200}
+  route:
+    ROUTING_LAYER_ADJUSTMENT: {type: "float", min: 0.0, max: 0.99}
+    TNS_END_PERCENT: {type: "int", min: 0, max: 100}

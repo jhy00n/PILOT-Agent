@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+results/
+logs/
+wandb/
+OpenROAD-flow-scripts/
+baselines/REMOTune_ORFS/tmp/
+baselines/REMOTune_ORFS/results/

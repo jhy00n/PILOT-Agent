@@ -1,0 +1,44 @@
+# PILOT-Agent benchmark override for asap7/aes
+
+experiment_name: "asap7_aes"
+platform: "asap7"
+design: "aes"
+flow_dir: "/OpenROAD-flow-scripts/flow"
+base_sdc_file: "/OpenROAD-flow-scripts/flow/designs/asap7/aes/constraint.sdc"
+
+baseline_parameters:
+  1:
+    CLOCK_PERIOD: 400.0
+    SYNTH_HIERARCHICAL: 0
+  2:
+    CORE_UTILIZATION: 40
+    CORE_ASPECT_RATIO: 1.0
+    PLACE_DENSITY_LB_ADDON: 0.0
+  3:
+    CELL_PAD_IN_SITES_GLOBAL_PLACEMENT: 0
+    CELL_PAD_IN_SITES_DETAIL_PLACEMENT: 0
+  4:
+    CTS_CLUSTER_SIZE: 20
+    CTS_CLUSTER_DIAMETER: 50
+  5:
+    ROUTING_LAYER_ADJUSTMENT: 0.5
+    TNS_END_PERCENT: 100
+  6: {}
+
+parameters:
+  synth:
+    CLOCK_PERIOD: {type: "float", min: 100.0, max: 600.0}
+    SYNTH_HIERARCHICAL: {type: "binary", values: [0, 1]}
+  floorplan:
+    CORE_UTILIZATION: {type: "int", min: 20, max: 99}
+    CORE_ASPECT_RATIO: {type: "float", min: 0.1, max: 2.0}
+    PLACE_DENSITY_LB_ADDON: {type: "float", min: 0.0, max: 0.99}
+  place:
+    CELL_PAD_IN_SITES_GLOBAL_PLACEMENT: {type: "int", min: 0, max: 4}
+    CELL_PAD_IN_SITES_DETAIL_PLACEMENT: {type: "int", min: 0, max: 4}
+  cts:
+    CTS_CLUSTER_SIZE: {type: "int", min: 10, max: 40}
+    CTS_CLUSTER_DIAMETER: {type: "int", min: 50, max: 200}
+  route:
+    ROUTING_LAYER_ADJUSTMENT: {type: "float", min: 0.0, max: 0.99}
+    TNS_END_PERCENT: {type: "int", min: 0, max: 100}
